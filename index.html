@@ -1,54 +1,534 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Carbon Optimization Best Practices</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbon Optimization in Azure AI Foundry</title>
   <style>
-    body { font-family: Arial; margin: 40px; line-height: 1.6; }
-    h1 { color: #d71920; }
-    h2 { margin-top: 25px; }
-    ul { margin-left: 20px; }
+    :root {
+      --shell-red: #dd1d21;
+      --dark: #1f2937;
+      --text: #374151;
+      --muted: #6b7280;
+      --bg: #f9fafb;
+      --white: #ffffff;
+      --border: #e5e7eb;
+      --green: #0f766e;
+      --amber: #b45309;
+      --blue: #1d4ed8;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #fff5f5 100%);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--shell-red);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 2.2rem;
+      color: var(--dark);
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: normal;
+      color: var(--muted);
+    }
+
+    .section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: 1.45rem;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title .icon {
+      font-size: 1.25rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: #ffffff;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      color: var(--dark);
+      font-size: 1.05rem;
+    }
+
+    .card p {
+      margin: 8px 0;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .badge.measured {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.estimated {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.enabler {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      flex: 1 1 150px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric .label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--shell-red);
+    }
+
+    .experiment {
+      margin-top: 14px;
+      padding: 14px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border-left: 4px solid var(--shell-red);
+    }
+
+    .experiment h4 {
+      margin: 0 0 8px;
+      color: var(--dark);
+      font-size: 0.98rem;
+    }
+
+    .experiment ul {
+      margin: 8px 0 0 18px;
+      padding: 0;
+    }
+
+    .experiment li {
+      margin-bottom: 6px;
+    }
+
+    .priority-list {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .priority-list li {
+      margin-bottom: 10px;
+    }
+
+    .callout {
+      border-left: 5px solid var(--green);
+      background: #ecfdf5;
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-top: 14px;
+      color: #14532d;
+      font-weight: bold;
+    }
+
+    .disclaimer {
+      border-left: 5px solid var(--amber);
+      background: #fffbeb;
+      padding: 16px 18px;
+      border-radius: 10px;
+      color: #78350f;
+    }
+
+    .takeaway {
+      background: linear-gradient(135deg, #fff 0%, #eff6ff 100%);
+      border-left: 6px solid var(--blue);
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--dark);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 26px;
+    }
+
+    @media (max-width: 700px) {
+      .hero h1 {
+        font-size: 1.7rem;
+      }
+
+      .section {
+        padding: 20px;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="container">
 
-<h1>Carbon Optimization Best Practices for Azure AI Foundry</h1>
+    <section class="hero">
+      <h1>🌱 Carbon Optimization in Azure AI Foundry</h1>
+      <h2>From Measurement to Measurable Reduction</h2>
+    </section>
 
-<h2>1. Token Efficiency</h2>
-<ul>
-  <li>Use concise prompts and limit output tokens</li>
-  <li>Define token budgets per workflow</li>
-</ul>
+    <section class="section">
+      <h2 class="section-title"><span class="icon">🔬</span> Validated Impact (Measured on Our POC)</h2>
 
-<h2>2. Caching</h2>
-<ul>
-  <li>Enable prompt caching</li>
-  <li>Reuse frequent responses</li>
-  <li>Implement semantic caching</li>
-</ul>
+      <div class="card">
+        <span class="badge measured">Measured on Our POC</span>
+        <h3>✅ Prompt Caching &amp; Context Reuse</h3>
+        <p>
+          We implemented prompt caching to avoid resending large static context across repeated requests.
+        </p>
 
-<h2>3. Model Optimization</h2>
-<ul>
-  <li>Use right-sized models</li>
-  <li>Route requests dynamically based on complexity</li>
-</ul>
+        <div class="experiment">
+          <h4>Experiment Setup</h4>
+          <ul>
+            <li>Static context: <strong>4,000 tokens</strong></li>
+            <li>Dynamic query: <strong>200 tokens</strong></li>
+            <li>Total tokens per request: <strong>4,200</strong></li>
+            <li>Repeated requests: <strong>10</strong></li>
+            <li>Per token price: <strong>$0.0000002</strong></li>
+            <li>Resource emission factor: <strong>8.1202133231280239E-09 KgCO2e per token</strong></li>
+          </ul>
+        </div>
 
-<h2>4. Agent Optimization</h2>
-<ul>
-  <li>Reduce unnecessary agent interactions</li>
-  <li>Limit retries and loops</li>
-</ul>
+        <div class="experiment">
+          <h4>Measured Results</h4>
+          <ul>
+            <li>Before caching: <strong>42,000 tokens</strong>, <strong>$0.0084</strong>, <strong>0.0003410489596 KgCO2e</strong></li>
+            <li>After caching: <strong>6,000 tokens</strong>, <strong>$0.0012</strong>, <strong>0.00004872127994 KgCO2e</strong></li>
+            <li>Tokens saved: <strong>36,000</strong></li>
+            <li>Cost saved: <strong>$0.0072</strong></li>
+            <li>Carbon saved: <strong>0.0002923276796 KgCO2e</strong></li>
+          </ul>
+        </div>
 
-<h2>5. Infrastructure Efficiency</h2>
-<ul>
-  <li>Enable auto-scaling and auto-shutdown</li>
-  <li>Optimize data movement and retrieval</li>
-</ul>
+        <div class="metrics">
+          <div class="metric">
+            <span class="label">Token Reduction</span>
+            <span class="value">85.71%</span>
+          </div>
+          <div class="metric">
+            <span class="label">Cost Reduction</span>
+            <span class="value">85.71%</span>
+          </div>
+          <div class="metric">
+            <span class="label">Carbon Reduction</span>
+            <span class="value">85.71%</span>
+          </div>
+        </div>
 
-<h2>6. Observability</h2>
-<ul>
-  <li>Track tokens, energy, and emissions</li>
-  <li>Set alerts for high usage</li>
-</ul>
+        <div class="callout">
+          Insight: Reusing static context is the single most effective optimization when prompts are large and repetitive.
+        </div>
+      </div>
+    </section>
 
+    <section class="section">
+      <h2 class="section-title"><span class="icon">🚀</span> High-Impact Optimization Opportunities</h2>
+
+      <div class="card-grid">
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>⚡ Model Right-Sizing &amp; Intelligent Routing</h3>
+          <p>Route simple queries to small models and reserve larger models for complex reasoning only.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">Up to 50%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~30%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>✂️ Efficient Prompt &amp; Context Design</h3>
+          <p>Remove redundant instructions, reduce unnecessary context, and keep prompts concise and targeted.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">~30%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~30%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>📉 Output Control Optimization</h3>
+          <p>Limit max output tokens, prefer structured outputs, and guide concise responses through instruction design.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">~30%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~30%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>🧠 Semantic Caching</h3>
+          <p>Reuse responses for semantically similar requests instead of exact text matches to reduce repeat model execution.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">~30%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~30%</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title"><span class="icon">📈</span> Medium-Impact Optimization Levers</h2>
+
+      <div class="card-grid">
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>🔄 Limit Agentic AI Overhead</h3>
+          <p>Reduce unnecessary agent-to-agent interactions, retries, loops, and orchestration overhead.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">~25%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~25%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>📦 Efficient Retrieval &amp; Data Movement</h3>
+          <p>Avoid over-fetching in RAG, use compression, and retrieve only the most relevant context.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">~20%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~20%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>🎯 Token-Efficient Architecture</h3>
+          <p>Define token budgets per workflow and enforce limits per transaction to prevent oversized requests.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">~15%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~15%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge estimated">Indicative Estimate</span>
+          <h3>⚙️ Infrastructure Optimization</h3>
+          <p>Enable auto-scaling, auto-shutdown, right-sizing, and avoid idle resource consumption.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Potential Cost Reduction</span>
+              <span class="value">~15%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Potential Carbon Reduction</span>
+              <span class="value">~15%</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title"><span class="icon">🧭</span> Foundational Enablers (Critical but Indirect)</h2>
+
+      <div class="card-grid">
+
+        <div class="card">
+          <span class="badge enabler">Enabler</span>
+          <h3>📊 Monitor Tokens, Cost &amp; Emissions</h3>
+          <p>Track token usage, energy, and emissions per workload. Set alerts for abnormal consumption and enforce usage limits.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Direct Saving</span>
+              <span class="value">0%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Optimization Enablement</span>
+              <span class="value">High</span>
+            </div>
+          </div>
+          <p><em>“What you don’t measure, you can’t optimize.”</em></p>
+        </div>
+
+        <div class="card">
+          <span class="badge enabler">Enabler</span>
+          <h3>🔗 Unified Cost + Carbon Metrics</h3>
+          <p>Combine cost and carbon into a single efficiency view to prioritize the highest-impact improvements first.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Direct Saving</span>
+              <span class="value">0%</span>
+            </div>
+            <div class="metric">
+              <span class="label">Optimization Enablement</span>
+              <span class="value">High</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title"><span class="icon">🏆</span> Optimization Priority (Where to Start)</h2>
+      <ol class="priority-list">
+        <li><strong>Prompt Caching</strong> — <strong>85.71% reduction (measured on our POC)</strong></li>
+        <li><strong>Model Right-Sizing &amp; Intelligent Routing</strong> — High impact, up to <strong>50% cost</strong> and <strong>~30% carbon</strong></li>
+        <li><strong>Efficient Prompt &amp; Context Design</strong> — <strong>~30%</strong></li>
+        <li><strong>Output Control Optimization</strong> — <strong>~30%</strong></li>
+        <li><strong>Semantic Caching</strong> — <strong>~30%</strong></li>
+        <li><strong>Limit Agentic AI Overhead</strong> — <strong>~25%</strong></li>
+        <li><strong>Efficient Retrieval &amp; Data Movement</strong> — <strong>~20%</strong></li>
+        <li><strong>Token-Efficient Architecture</strong> — <strong>~15%</strong></li>
+        <li><strong>Infrastructure Optimization</strong> — <strong>~15%</strong></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title"><span class="icon">⚠️</span> Important Disclaimer</h2>
+      <div class="disclaimer">
+        <p><strong>Prompt caching results were experimentally validated on our POC.</strong></p>
+        <p>
+          All other values shown on this page are <strong>indicative estimates</strong> based on controlled scenarios and common optimization patterns.
+          Actual savings will vary depending on model choice, prompt size, context complexity, workload patterns,
+          retrieval design, agent architecture, and infrastructure configuration.
+        </p>
+        <p>
+          Teams should use the <strong>carbon-per-token measurement framework</strong> to validate savings in their own environments.
+        </p>
+      </div>
+    </section>
+
+    <section class="section takeaway">
+      <h2 class="section-title"><span class="icon">✅</span> Final Takeaway</h2>
+      <p>
+        <strong>Measure → Optimize → Recalculate → Improve</strong>
+      </p>
+      <p>
+        By combining carbon-emission-per-token tracking, reusable optimization practices, and continuous validation,
+        teams can build <strong>cost-efficient and carbon-aware AI systems at scale</strong>.
+      </p>
+    </section>
+
+    <div class="footer">
+      Carbon-Aware AI Best Practices for Azure AI Foundry
+    </div>
+
+  </div>
 </body>
 </html>
